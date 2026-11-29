@@ -41,6 +41,34 @@ int property_get_int(const char *key, int default_value) {
     return result;
 }
 
+/* copies the value of key (trimmed) into buf, default_value if missing or empty. returns 1 if found */
+int property_get_string(const char *key, char *buf, size_t size, const char *default_value) {
+    char path[1024];
+    char line[PROP_LINE_MAX];
+    char *value, *end;
+    int found = 0;
+    FILE *f;
+
+    if (size == 0) return 0;
+    snprintf(buf, size, "%s", default_value != NULL ? default_value : "");
+    properties_path(path, sizeof(path));
+    f = fopen(path, "r");
+    if (f == NULL) return 0;
+    while (fgets(line, sizeof(line), f) != NULL) {
+        value = match_key(line, key);
+        if (value == NULL) continue;
+        while (*value == ' ' || *value == '\t') value++;
+        end = value + strlen(value);
+        while (end > value && (end[-1] == ' ' || end[-1] == '\t' || end[-1] == '\r' || end[-1] == '\n')) end--;
+        *end = '\0';
+        if (*value == '\0') continue;
+        snprintf(buf, size, "%s", value); /* last one wins */
+        found = 1;
+    }
+    fclose(f);
+    return found;
+}
+
 /* written to a newly created file, so the user can see and change them */
 static const struct {
     const char *key;

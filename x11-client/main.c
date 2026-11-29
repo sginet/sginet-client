@@ -4,6 +4,7 @@
 #include <X11/cursorfont.h>
 #include <Xm/Protocols.h>
 #include <sys/wait.h>
+#include <ctype.h>
 
 #include "res/camera.xpm"
 
@@ -33,6 +34,11 @@ Widget toplevel;
 MachineListEntry *lstSystems = NULL;
 int numSystems = 0;
 
+/* text color resources, filled by text_color_init() from ~/.sginet-properties before XtVaAppInitialize */
+#define DEFAULT_TEXT_COLOR "#0602d8"
+#define TEXT_COLOR_MAX 64
+static char res_list_fg[160], res_hinv_fg[160], res_shot_fg[160], res_shot2_fg[160];
+
 String fallback_resources[] = {
     /* IRIX look (IRIX Interactive Desktop schemes), ignored by other Motif builds */
     "*sgiMode: true",
@@ -42,7 +48,7 @@ String fallback_resources[] = {
 
     /* fully qualified to override the IRIX scheme XmList defaults; monospace keeps the columns aligned */
     "SGINet*scrolled_systems_listSW.scrolled_systems_list.fontList: -misc-fixed-bold-r-normal--13-120-75-75-c-70-iso8859-1",
-    "SGINet*scrolled_systems_listSW.scrolled_systems_list.foreground: #0602d8",
+    res_list_fg,
     "SGINet*main_win*lbl_online.fontList: -*-helvetica-bold-r-normal-*-14-*-*-*-*-*-*-*",
 
     "*HINV*header.title.fontList: -*-helvetica-bold-r-normal-*-18-*-*-*-*-*-*-*",
@@ -50,15 +56,15 @@ String fallback_resources[] = {
     "*HINV*header.subtitle.fontList: -*-helvetica-medium-r-normal-*-14-*-*-*-*-*-*-*",
     "*HINV*grid.lbl.fontList: -*-helvetica-bold-r-normal-*-12-*-*-*-*-*-*-*",
     "*HINV*grid.val.fontList: -*-helvetica-medium-r-normal-*-12-*-*-*-*-*-*-*",
-    "*HINV*grid.val.foreground: #0602d8",
+    res_hinv_fg,
     "*HINV*btnClose.fontList: -*-clean-*-*-*-*-12-*-*-*-*-*-*-*",
     /* initial window size, the window shrink-wraps the scrolled grid */
     "*HINV*hinvForm.scrolledWin.width: 560",
     "*HINV*hinvForm.scrolledWin.height: 420",
 
-    "*screenshot_dialog*dspScreenshot*foreground: #0602d8",
+    res_shot_fg,
     "*screenshot_dialog*dspScreenshot*fontList: -*-clean-*-*-*-*-12-*-*-*-*-*-*-*",
-    "*screenshot_dialog*dspScreenshot2*foreground: #0602d8",
+    res_shot2_fg,
     "*screenshot_dialog*dspScreenshot2*fontList: -*-clean-*-*-*-*-12-*-*-*-*-*-*-*",
 
     "*splash*splash_text.fontList: -*-helvetica-bold-r-normal-*-14-*-*-*-*-*-*-*",
@@ -76,6 +82,25 @@ String fallback_resources[] = {
 
     NULL
 };
+
+/* xsginet_text_color=<X color name or #rrggbb>, e.g. a light color for dark desktop schemes */
+static void text_color_init(void) {
+    char color[TEXT_COLOR_MAX];
+    const char *p;
+
+    property_get_string(PROP_TEXT_COLOR, color, sizeof(color), DEFAULT_TEXT_COLOR);
+    for (p = color; *p != '\0'; p++) {
+        if (!isalnum((unsigned char)*p) && *p != '#' && *p != ' ') break;
+    }
+    if (*p != '\0') {
+        if (debug) printf("[xsginet] invalid %s \"%s\", using %s\n", PROP_TEXT_COLOR, color, DEFAULT_TEXT_COLOR);
+        snprintf(color, sizeof(color), "%s", DEFAULT_TEXT_COLOR);
+    }
+    snprintf(res_list_fg, sizeof(res_list_fg), "SGINet*scrolled_systems_listSW.scrolled_systems_list.foreground: %s", color);
+    snprintf(res_hinv_fg, sizeof(res_hinv_fg), "*HINV*grid.val.foreground: %s", color);
+    snprintf(res_shot_fg, sizeof(res_shot_fg), "*screenshot_dialog*dspScreenshot*foreground: %s", color);
+    snprintf(res_shot2_fg, sizeof(res_shot2_fg), "*screenshot_dialog*dspScreenshot2*foreground: %s", color);
+}
 
 /* Main window geometry will be saved in ~/.sginet-properties */
 #define WINDOW_MIN_WIDTH 200
@@ -709,6 +734,9 @@ int main(int argc, char *argv[]) {
 
     show_volume = property_get_int(PROP_SHOW_VOLUME, 0);
     show_cpu_load = property_get_int(PROP_SHOW_CPU_LOAD, 0);
+    /* --nosplash or the property */
+    if (property_get_int(PROP_DISABLE_SPLASH, 0)) show_splash = 0;
+    text_color_init();
 
     if (debug) printf("G_CLIENTID: %s\n", G_CLIENTID);
 

@@ -26,10 +26,10 @@
 
 #define MAX_SYSTEM_LIST_LINE_LENGTH 1024
 #ifdef IRIX5
-#define THIS_CLIENT_VERSION "V20261112-1155-X_5" /* max 23 chars */
+#define THIS_CLIENT_VERSION "V20261129-0605-X_5" /* max 23 chars */
 #define THIS_CLIENT_TYPE "X_5" /* must be 3 chars */
 #else
-#define THIS_CLIENT_VERSION "V20261112-1155-X_6" /* max 23 chars */
+#define THIS_CLIENT_VERSION "V20261129-0605-X_6" /* max 23 chars */
 #define THIS_CLIENT_TYPE "X_6" /* must be 3 chars */
 #endif
 #define SCREENSHOT_FULLSCREEN 0
@@ -79,7 +79,12 @@ void bottom_area_show(Widget child, Boolean show, Boolean resize_window);
 /* 0: do not restore the saved position / width on startup (like --norestore-position / --norestore-width) */
 #define PROP_RESTORE_POSITION "xsginet_restore_position"
 #define PROP_RESTORE_WIDTH "xsginet_restore_width"
+/* text color of the systems list, HINV values and screenshot dialog (X color name or #rrggbb) */
+#define PROP_TEXT_COLOR "xsginet_text_color"
+/* 1: no splash screen on startup (like --nosplash) */
+#define PROP_DISABLE_SPLASH "xsginet_disable_splashscreen"
 int property_get_int(const char *key, int default_value);
+int property_get_string(const char *key, char *buf, size_t size, const char *default_value);
 int property_set_int(const char *key, int value);
 
 /* volume control bar for the analog output (w_volume.c) */
