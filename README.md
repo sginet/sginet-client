@@ -1,12 +1,15 @@
 # SGINet client
 
-Copyright (c) 2024 flexion - licensed under the MIT License.
+SGINet client connects Silicon Graphics MIPS computers running IRIX to [sginet.flexion.io](https://sginet.flexion.io), a public registry of SGI machines, so you can share your machine's `hinv` data and screenshots, see who else is online, and more!
 
-## What is this?
+SGINet comes with three clients:
 
-SGINet is a command line client intended for Silicon Graphics MIPS computers running IRIX.
+- `sginet`: the ncurses terminal client, which can also run as a background daemon
+- `xsginet`: the X11/Motif desktop client
+- `xsginet-globe`: an OpenGL globe that shows SGINet users and their machines around the world
 
-The `sginet` client allows you to:
+
+The `sginet` and `xsginet` clients allow you to:
 
 - Register your SGI machine and share `hinv` data on [sginet.flexion.io](https://sginet.flexion.io)
 - Report uptime and system load on [sginet.flexion.io](https://sginet.flexion.io) (optional)
