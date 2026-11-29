@@ -72,10 +72,11 @@ static Widget create_label(Widget parent, const char *name, const char *text, un
     return lbl;
 }
 
-static Widget add_header_line(Widget header, const char *name, const char *text, Widget above, Pixel bg) {
+static Widget add_header_line(Widget header, const char *name, const char *text, Widget above, Pixel bg, Pixel fg) {
     Widget lbl = create_label(header, name, text, XmALIGNMENT_BEGINNING);
     XtVaSetValues(lbl,
         XmNbackground, bg,
+        XmNforeground, fg,
         XmNtopAttachment, XmATTACH_WIDGET,
         XmNtopWidget, above,
         XmNtopOffset, 2,
@@ -88,12 +89,14 @@ static Widget add_header_line(Widget header, const char *name, const char *text,
 
 static void build_header(Widget header, MachineListEntry *sys) {
     Widget icon, title, byline, subtitle;
-    Pixel white;
+    Pixel white, black;
     Dimension w, h;
     char text[512];
 
     /* white banner because our cube logo has white backgroudn */
     white = WhitePixelOfScreen(XtScreen(header));
+    /* fixed dark text, otherwise a dark desktop scheme gives white-on-white */
+    black = BlackPixelOfScreen(XtScreen(header));
     XtVaSetValues(header, XmNbackground, white, NULL);
 
     icon = XtVaCreateManagedWidget(
@@ -116,6 +119,7 @@ static void build_header(Widget header, MachineListEntry *sys) {
     title = create_label(header, "title", sys->machinename, XmALIGNMENT_BEGINNING);
     XtVaSetValues(title,
         XmNbackground, white,
+        XmNforeground, black,
         XmNtopAttachment, XmATTACH_FORM,
         XmNtopOffset, 8,
         XmNleftAttachment, cubePixmap != None ? XmATTACH_WIDGET : XmATTACH_FORM,
@@ -126,15 +130,15 @@ static void build_header(Widget header, MachineListEntry *sys) {
 
     /* one label per line (no multi-line XmString) so all header lines get the same spacing */
     snprintf(text, sizeof(text), "by %s", sys->username);
-    byline = add_header_line(header, "byline", text, title, white);
+    byline = add_header_line(header, "byline", text, title, white, black);
 
     snprintf(text, sizeof(text), "%s (%s), %s CPU%s",
         sys->modelname, sys->ipmodel, sys->cpuCountStr, sys->cpuCount == 1 ? "" : "s");
-    subtitle = add_header_line(header, "subtitle", text, byline, white);
+    subtitle = add_header_line(header, "subtitle", text, byline, white, black);
 
     if (sys->gfx0[0] != '\0') {
         snprintf(text, sizeof(text), "GFX: %s", sys->gfx0);
-        add_header_line(header, "subtitle", text, subtitle, white);
+        add_header_line(header, "subtitle", text, subtitle, white, black);
     }
 }
 
