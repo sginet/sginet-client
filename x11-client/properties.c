@@ -80,7 +80,7 @@ static const struct {
 #define NUM_PROPERTY_DEFAULTS (sizeof(property_defaults) / sizeof(property_defaults[0]))
 
 /* rewrite the file with key=value replaced (or appended), via a temp file and rename() */
-int property_set_int(const char *key, int value) {
+static int property_set_raw(const char *key, const char *value) {
     char path[1024];
     char tmp_path[1100];
     char line[PROP_LINE_MAX];
@@ -100,7 +100,7 @@ int property_set_int(const char *key, int value) {
     if (in != NULL) {
         while (fgets(line, sizeof(line), in) != NULL) {
             if (match_key(line, key) != NULL) {
-                if (!written) fprintf(out, "%s=%d\n", key, value);
+                if (!written) fprintf(out, "%s=%s\n", key, value);
                 written = 1; /* drop duplicates */
                 continue;
             }
@@ -116,12 +116,33 @@ int property_set_int(const char *key, int value) {
             fprintf(out, "%s=%d\n", property_defaults[i].key, property_defaults[i].value);
         }
     }
-    if (!written) fprintf(out, "%s=%d\n", key, value);
+    if (!written) fprintf(out, "%s=%s\n", key, value);
     if (fclose(out) != 0 || rename(tmp_path, path) != 0) {
         if (debug) printf("[properties] cannot save %s: %s\n", path, strerror(errno));
         unlink(tmp_path);
         return -1;
     }
-    if (debug) printf("[properties] %s=%d\n", key, value);
+    if (debug) printf("[properties] %s=%s\n", key, value);
     return 0;
+}
+
+int property_set_int(const char *key, int value) {
+    char buf[32];
+    snprintf(buf, sizeof(buf), "%d", value);
+    return property_set_raw(key, buf);
+}
+
+/* value is trimmed and cut at the first line break, so it stays on one line */
+int property_set_string(const char *key, const char *value) {
+    char buf[PROP_LINE_MAX];
+    char *start, *end;
+
+    snprintf(buf, sizeof(buf), "%s", value != NULL ? value : "");
+    buf[strcspn(buf, "\r\n")] = '\0';
+    start = buf;
+    while (*start == ' ' || *start == '\t') start++;
+    end = start + strlen(start);
+    while (end > start && (end[-1] == ' ' || end[-1] == '\t')) end--;
+    *end = '\0';
+    return property_set_raw(key, start);
 }

@@ -35,7 +35,6 @@ MachineListEntry *lstSystems = NULL;
 int numSystems = 0;
 
 /* text color resources, filled by text_color_init() from ~/.sginet-properties before XtVaAppInitialize */
-#define DEFAULT_TEXT_COLOR "#0602d8"
 #define TEXT_COLOR_MAX 64
 static char res_list_fg[160], res_hinv_fg[160], res_shot_fg[160], res_shot2_fg[160];
 
@@ -71,6 +70,7 @@ String fallback_resources[] = {
 
     "*about_dialog*fontList: -*-clean-*-*-*-*-13-*-*-*-*-*-*-*",
     "*update_dialog*fontList: -*-clean-*-*-*-*-13-*-*-*-*-*-*-*",
+    "*Settings*fontList: -*-clean-*-*-*-*-13-*-*-*-*-*-*-*",
 
     "*SoftwareSearch*sws_scrolled_win*fontList: -*-clean-*-*-*-*-13-*-*-*-*-*-*-*",
     "*SoftwareSearch*btnSubmit*fontList: -*-clean-*-*-*-*-12-*-*-*-*-*-*-*",
@@ -328,6 +328,9 @@ Widget attachMainMenuBar(Widget main_win) {
 
     item = create_menu_item(file_menu, "About xSGINet");
     XtAddCallback(item, XmNactivateCallback, about_callback, (XtPointer)main_win);
+
+    item = create_menu_item(file_menu, "Settings..");
+    XtAddCallback(item, XmNactivateCallback, settings_callback, (XtPointer)main_win);
 
     XtVaCreateManagedWidget("sep_quit", xmSeparatorWidgetClass, file_menu, NULL);
 

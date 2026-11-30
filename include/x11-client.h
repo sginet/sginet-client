@@ -26,10 +26,10 @@
 
 #define MAX_SYSTEM_LIST_LINE_LENGTH 1024
 #ifdef IRIX5
-#define THIS_CLIENT_VERSION "V20261129-0605-X_5" /* max 23 chars */
+#define THIS_CLIENT_VERSION "V20261130-1614-X_5" /* max 23 chars */
 #define THIS_CLIENT_TYPE "X_5" /* must be 3 chars */
 #else
-#define THIS_CLIENT_VERSION "V20261129-0605-X_6" /* max 23 chars */
+#define THIS_CLIENT_VERSION "V20261130-1614-X_6" /* max 23 chars */
 #define THIS_CLIENT_TYPE "X_6" /* must be 3 chars */
 #endif
 #define SCREENSHOT_FULLSCREEN 0
@@ -86,6 +86,11 @@ void bottom_area_show(Widget child, Boolean show, Boolean resize_window);
 int property_get_int(const char *key, int default_value);
 int property_get_string(const char *key, char *buf, size_t size, const char *default_value);
 int property_set_int(const char *key, int value);
+int property_set_string(const char *key, const char *value);
+#define DEFAULT_TEXT_COLOR "#0602d8"
+
+/* settings window, File menu (w_settings.c) */
+void settings_callback(Widget w, XtPointer client_data, XtPointer call_data);
 
 /* volume control bar for the analog output (w_volume.c) */
 Widget volume_create(Widget parent);
