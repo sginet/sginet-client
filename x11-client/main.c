@@ -34,9 +34,9 @@ Widget toplevel;
 MachineListEntry *lstSystems = NULL;
 int numSystems = 0;
 
-/* text color resources, filled by text_color_init() from ~/.sginet-properties before XtVaAppInitialize */
+/* text color resource, filled by text_color_init() from ~/.sginet-properties before XtVaAppInitialize */
 #define TEXT_COLOR_MAX 64
-static char res_list_fg[160], res_hinv_fg[160], res_shot_fg[160], res_shot2_fg[160];
+static char res_list_fg[160];
 
 String fallback_resources[] = {
     /* IRIX look (IRIX Interactive Desktop schemes), ignored by other Motif builds */
@@ -55,15 +55,12 @@ String fallback_resources[] = {
     "*HINV*header.subtitle.fontList: -*-helvetica-medium-r-normal-*-14-*-*-*-*-*-*-*",
     "*HINV*grid.lbl.fontList: -*-helvetica-bold-r-normal-*-12-*-*-*-*-*-*-*",
     "*HINV*grid.val.fontList: -*-helvetica-medium-r-normal-*-12-*-*-*-*-*-*-*",
-    res_hinv_fg,
     "*HINV*btnClose.fontList: -*-clean-*-*-*-*-12-*-*-*-*-*-*-*",
     /* initial window size, the window shrink-wraps the scrolled grid */
     "*HINV*hinvForm.scrolledWin.width: 560",
     "*HINV*hinvForm.scrolledWin.height: 420",
 
-    res_shot_fg,
     "*screenshot_dialog*dspScreenshot*fontList: -*-clean-*-*-*-*-12-*-*-*-*-*-*-*",
-    res_shot2_fg,
     "*screenshot_dialog*dspScreenshot2*fontList: -*-clean-*-*-*-*-12-*-*-*-*-*-*-*",
 
     "*splash*splash_text.fontList: -*-helvetica-bold-r-normal-*-14-*-*-*-*-*-*-*",
@@ -97,9 +94,6 @@ static void text_color_init(void) {
         snprintf(color, sizeof(color), "%s", DEFAULT_TEXT_COLOR);
     }
     snprintf(res_list_fg, sizeof(res_list_fg), "SGINet*scrolled_systems_listSW.scrolled_systems_list.foreground: %s", color);
-    snprintf(res_hinv_fg, sizeof(res_hinv_fg), "*HINV*grid.val.foreground: %s", color);
-    snprintf(res_shot_fg, sizeof(res_shot_fg), "*screenshot_dialog*dspScreenshot*foreground: %s", color);
-    snprintf(res_shot2_fg, sizeof(res_shot2_fg), "*screenshot_dialog*dspScreenshot2*foreground: %s", color);
 }
 
 /* Main window geometry will be saved in ~/.sginet-properties */
@@ -109,8 +103,7 @@ static int win_x, win_y, win_w, win_h;
 static int win_geometry_valid = 0;
 
 /* top-left of the client window (inside the window manager frame) in root window coordinates.
-   Restored with StaticGravity the window manager places the client window there again (4Dwm
-   does this anyway), saving the frame corner would drift by the decoration size on every start */
+   saving the outer frame corner would drift by the decoration size on every restart */
 static void window_position(Window w, int *x, int *y) {
     Window child;
     int rx, ry;

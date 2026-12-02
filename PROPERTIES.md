@@ -7,7 +7,7 @@ The file is created when xsginet first saves a setting. Some keys are written by
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `xsginet_text_color` | `#0602d8` | Text color of the systems list, the hinv values and the screenshot dialog. Takes an X color name (e.g. `yellow`) or `#rrggbb`. Set a light color on dark desktop schemes. A matching resource in `~/.Xdefaults` still takes precedence. |
+| `xsginet_text_color` | `#0602d8` | Text color of the systems list. Takes an X color name (e.g. `yellow`) or `#rrggbb`. Set a light color on dark desktop schemes. A matching resource in `~/.Xdefaults` still takes precedence. |
 
 ## Startup
 
